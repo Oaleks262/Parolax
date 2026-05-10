@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ABYSSAL | Deep Sea Research</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-container-lowest": "#030d25",
+          "on-primary-container": "#00725e",
+          "background": "#08132a",
+          "error-container": "#93000a",
+          "tertiary": "#ffffff",
+          "on-tertiary-fixed-variant": "#39475f",
+          "tertiary-container": "#d6e3ff",
+          "on-primary": "#00382d",
+          "surface-container": "#151f37",
+          "surface": "#08132a",
+          "primary-fixed": "#5ffbd6",
+          "surface-variant": "#2a344d",
+          "surface-dim": "#08132a",
+          "surface-container-highest": "#2a344d",
+          "on-secondary-container": "#c6a5ff",
+          "on-surface-variant": "#bacac3",
+          "on-tertiary-container": "#57657e",
+          "primary-fixed-dim": "#38debb",
+          "outline": "#85948e",
+          "tertiary-fixed-dim": "#b9c7e4",
+          "on-tertiary-fixed": "#0d1c32",
+          "inverse-surface": "#d9e2ff",
+          "on-primary-fixed-variant": "#005142",
+          "on-error-container": "#ffdad6",
+          "surface-container-high": "#1f2942",
+          "surface-container-low": "#101b33",
+          "surface-tint": "#38debb",
+          "on-error": "#690005",
+          "secondary-fixed": "#ebdcff",
+          "on-primary-fixed": "#002019",
+          "secondary-fixed-dim": "#d4bbff",
+          "primary-container": "#5ffbd6",
+          "primary": "#ffffff",
+          "surface-bright": "#2f3952",
+          "inverse-on-surface": "#263049",
+          "secondary": "#d4bbff",
+          "on-secondary": "#400688",
+          "error": "#ffb4ab",
+          "tertiary-fixed": "#d6e3ff",
+          "on-tertiary": "#233148",
+          "secondary-container": "#582a9f",
+          "outline-variant": "#3c4a45",
+          "on-surface": "#d9e2ff",
+          "on-background": "#d9e2ff",
+          "on-secondary-fixed": "#260058",
+          "inverse-primary": "#006b58"
+        },
+        borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+        spacing: {
+          "margin-desktop": "80px", "gutter": "24px",
+          "max-width": "1440px", "margin-mobile": "20px", "unit": "8px"
+        },
+        fontFamily: {
+          "display-lg": ["Montserrat"], "body-md": ["Inter"],
+          "label-sm": ["Inter"], "label-md": ["Inter"],
+          "headline-sm": ["Montserrat"], "headline-lg": ["Montserrat"],
+          "body-lg": ["Inter"], "display-sm": ["Montserrat"]
+        },
+        fontSize: {
+          "display-lg": ["64px", { lineHeight:"1.1", letterSpacing:"-0.02em", fontWeight:"700" }],
+          "body-md":    ["16px", { lineHeight:"1.6", fontWeight:"400" }],
+          "label-sm":   ["12px", { lineHeight:"1.2", fontWeight:"600" }],
+          "label-md":   ["14px", { lineHeight:"1.2", letterSpacing:"0.05em", fontWeight:"500" }],
+          "headline-sm":["24px", { lineHeight:"1.4", fontWeight:"500" }],
+          "headline-lg":["32px", { lineHeight:"1.3", fontWeight:"600" }],
+          "body-lg":    ["18px", { lineHeight:"1.6", fontWeight:"400" }],
+          "display-sm": ["40px", { lineHeight:"1.2", letterSpacing:"-0.01em", fontWeight:"600" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #08132a;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+  .glass-panel {
+    backdrop-filter: blur(12px);
+    background: rgba(10, 25, 47, 0.6);
+    border: 1px solid rgba(95, 251, 214, 0.1);
+  }
+  .glow-cyan { box-shadow: 0 0 20px rgba(95, 251, 214, 0.3); }
+
+.deep-sea-bg {
+background: radial-gradient(circle at 50% 50%, #101b33 0%, #08132a 100%);
+position: fixed; inset: 0; z-index: -10;
+}
+
+/*
+
+- FIX: parallax-layer більше НЕ має margin/left/top у JS.
+- Тільки transform — composite-only, нуль layout reflow.
+- will-change підказує браузеру заздалегідь виділити окремий шар.
+  */
+  .parallax-layer {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  will-change: transform;
+  }
+  .layer-far-extra { z-index: -9; opacity: 0.15; }
+  .layer-far       { z-index: -8; opacity: 0.25; }
+  .layer-mid-far   { z-index: -7; opacity: 0.4;  }
+  .layer-mid       { z-index: -6; opacity: 0.6;  }
+  .layer-near      { z-index: 40; opacity: 1;    }
+
+.drifting-orb {
+position: absolute;
+border-radius: 50%;
+filter: blur(80px);
+}
+.silhouette      { position: absolute; fill: #030d25; filter: blur(4px); }
+.coral-silhouette{ position: absolute; fill: #030d25; filter: blur(2px); }
+.foreground-rock { fill: #010614; filter: blur(0.5px); }
+
+.jelly-migration-wrapper {
+position: fixed; top: 0; left: 0;
+width: 100%; height: 100%;
+pointer-events: none; z-index: 45;
+}
+
+/*
+
+- FIX: transition лише для властивостей що справді потрібні.
+- “transition: all” — антипатерн: анімує навіть фільтри і display,
+- що може викликати compositing overhead.
+- top/left — для плавного переміщення між секціями.
+- opacity/filter — для fade-in/out ефекту.
+- transform — для scale/rotate (НЕ translateY, він у CSS-анімації нижче).
+  */
+  .jellyfish-3d {
+  width: 220px;
+  height: 280px;
+  position: absolute;
+  transition:
+  top     1.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+  left    1.8s cubic-bezier(0.34, 1.56, 0.64, 1),
+  opacity 1.2s ease,
+  filter  1.2s ease,
+  transform 1.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 0 25px rgba(95, 251, 214, 0.6));
+  will-change: top, left, transform, opacity;
+  }
+
+/*
+
+- FIX: floating-анімація на ВНУТРІШНЬОМУ елементі (.jelly-float-inner),
+- щоб не конфліктувати з JS-керованим transform на .jellyfish-3d.
+- JS пише scale/rotate → .jellyfish-3d transform
+- CSS пише translateY → .jelly-float-inner transform
+- Вони на різних елементах — конфлікту немає.
+  */
+  .jelly-float-inner {
+  width: 100%; height: 100%;
+  animation: jelly-bob 5s ease-in-out infinite;
+  will-change: transform;
+  }
+  @keyframes jelly-bob {
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-28px); }
+  }
+
+@keyframes float-up {
+0%   { transform: translateY(110vh) translateX(0); opacity: 0; }
+20%  { opacity: 0.6; }
+80%  { opacity: 0.4; }
+100% { transform: translateY(-10vh) translateX(20px); opacity: 0; }
+}
+@keyframes pulse-glow {
+0%,100% { opacity: 0.3; transform: scale(1); }
+50%     { opacity: 0.7; transform: scale(1.2); }
+}
+.particle {
+position: fixed; border-radius: 50%;
+pointer-events: none; z-index: -2;
+animation: float-up var(–duration) linear infinite;
+opacity: 0;
+}
+.bioluminescence {
+filter: blur(2px);
+box-shadow: 0 0 10px currentColor;
+animation: float-up var(–duration) linear infinite,
+pulse-glow 3s ease-in-out infinite;
+}
+</style>
+
+</head>
+<body class="text-on-surface">
+
+<div class="deep-sea-bg"></div>
+
+<div class="parallax-layer layer-far-extra" id="parallax-far-extra">
+  <div class="drifting-orb bg-secondary-container w-[800px] h-[800px] top-[5%] left-[-15%] opacity-20"></div>
+  <div class="drifting-orb bg-primary-container w-[500px] h-[500px] bottom-[10%] right-[-10%] opacity-10"></div>
+</div>
+
+<div class="parallax-layer layer-far" id="parallax-far">
+  <svg class="silhouette bottom-[-10%] left-[-20%] w-[140%] h-auto opacity-50" preserveAspectRatio="none" viewBox="0 0 1000 300">
+    <path d="M0,300 L0,150 Q150,50 300,130 T600,70 T1000,150 L1000,300 Z"></path>
+  </svg>
+  <svg class="silhouette top-[10%] right-[15%] w-[200px] opacity-30" viewBox="0 0 100 200">
+    <path class="text-tertiary-container" d="M50,200 Q30,150 50,100 Q70,50 50,0 Q60,50 80,100 Q60,150 50,200 Z" fill="currentColor"></path>
+  </svg>
+</div>
+
+<div class="parallax-layer layer-mid-far" id="parallax-mid-far">
+  <div class="absolute bottom-[20%] left-[5%] w-32 h-64 text-primary-fixed/20">
+    <svg class="coral-silhouette w-full h-full" viewBox="0 0 100 200">
+      <path d="M50,200 C40,160 20,150 20,100 C20,60 40,40 50,0 C60,40 80,60 80,100 C80,150 60,160 50,200" fill="currentColor"></path>
+    </svg>
+  </div>
+  <div class="absolute top-[40%] right-[10%] w-24 h-48 text-secondary-fixed/15">
+    <svg class="coral-silhouette w-full h-full rotate-45" viewBox="0 0 100 200">
+      <path d="M50,200 C40,160 20,150 20,100 C20,60 40,40 50,0 C60,40 80,60 80,100 C80,150 60,160 50,200" fill="currentColor"></path>
+    </svg>
+  </div>
+</div>
+
+<div class="parallax-layer layer-mid" id="parallax-mid">
+  <div class="drifting-orb bg-primary-container w-[400px] h-[400px] top-[50%] left-[25%] opacity-15"></div>
+  <div class="drifting-orb bg-secondary-container w-[300px] h-[300px] bottom-[30%] right-[20%] opacity-10"></div>
+</div>
+
+<div class="parallax-layer layer-near" id="parallax-near">
+  <svg class="foreground-rock absolute bottom-[-5%] right-[-10%] w-[45%] h-auto" viewBox="0 0 400 300">
+    <path d="M400,300 L0,300 L40,180 L140,240 L260,80 L360,200 Z"></path>
+  </svg>
+  <svg class="foreground-rock absolute top-[-10%] left-[-15%] w-[35%] h-auto rotate-180" viewBox="0 0 400 300">
+    <path d="M400,300 L0,300 L70,120 L180,220 L300,40 L400,180 Z"></path>
+  </svg>
+  <div class="absolute top-[30%] left-[85%] w-6 h-6 bg-primary-fixed/20 rounded-sm rotate-12 opacity-80 blur-[1px]"></div>
+  <div class="absolute top-[65%] left-[10%] w-4 h-4 bg-secondary-fixed/20 rounded-full opacity-60 blur-[2px]"></div>
+  <div class="absolute bottom-[40%] right-[15%] w-3 h-3 bg-white/10 rounded-full opacity-40"></div>
+</div>
+
+<div class="fixed inset-0 pointer-events-none z-[-2] overflow-hidden">
+  <div class="particle bioluminescence text-primary-fixed w-1 h-1 left-[5%]"    style="--duration:12s;animation-delay:0s"></div>
+  <div class="particle bioluminescence text-secondary-fixed w-2 h-2 left-[20%]" style="--duration:20s;animation-delay:-4s"></div>
+  <div class="particle bioluminescence text-primary-fixed w-1.5 h-1.5 left-[40%]" style="--duration:15s;animation-delay:-2s"></div>
+  <div class="particle bioluminescence text-secondary-fixed w-1 h-1 left-[65%]" style="--duration:22s;animation-delay:-9s"></div>
+  <div class="particle bioluminescence text-primary-fixed w-2 h-2 left-[80%]"   style="--duration:18s;animation-delay:-6s"></div>
+  <div class="particle bioluminescence text-primary-fixed w-1 h-1 left-[95%]"   style="--duration:25s;animation-delay:-12s"></div>
+  <div class="particle border border-white/20 w-3 h-3 left-[30%]" style="--duration:8s;animation-delay:-1s"></div>
+  <div class="particle border border-white/10 w-5 h-5 left-[50%]" style="--duration:12s;animation-delay:-7s"></div>
+  <div class="particle border border-white/20 w-2 h-2 left-[75%]" style="--duration:10s;animation-delay:-4s"></div>
+  <div class="particle border border-white/10 w-4 h-4 left-[15%]" style="--duration:14s;animation-delay:-10s"></div>
+</div>
+
+<!-- Медуза: JS керує .jellyfish-3d (top/left/transform/opacity) -->
+
+<!-- CSS-анімація bob живе в .jelly-float-inner — окремий елемент, без конфлікту -->
+
+<div class="jelly-migration-wrapper" id="jelly-wrapper">
+  <div class="jellyfish-3d pointer-events-none" id="migrating-jelly">
+    <div class="jelly-float-inner">
+      <img
+        alt="Bioluminescent Jellyfish"
+        class="w-full h-full object-contain filter drop-shadow-[0_0_40px_rgba(95,251,214,0.7)]"
+        src="https://lh3.googleusercontent.com/aida/ADBb0uhHlUXpK7p53tlyoLDCrTOQOpHzC7l7UTScglra28ugoqOEWRhqzfqythTpp_mnzjBqe5c66Vk1Emc5RHm1c8Eo3yNxObVlFg8bNgkZmBSRh0WeYfs9v6r0UnoThJo0ZsytNCoHlVuAPaNO3IB2SiPtIsCzsgOKMSqoYDE1311XWRya7i9NHmK9mXfCjBC50paD41m7BX-7-Kab_RZtfLNYHMffYQUPis8QB92gknEuIuZXiEI_-9IhvDH1"
+      />
+    </div>
+  </div>
+</div>
+
+<nav class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-md border-b border-primary/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)]">
+  <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-6 max-w-max-width mx-auto">
+    <span class="font-display-sm text-display-sm font-bold text-primary tracking-tighter">ABYSSAL</span>
+    <div class="hidden md:flex gap-8">
+      <a class="font-label-md text-label-md tracking-widest uppercase text-primary-fixed border-b-2 border-primary-fixed pb-1" href="#hero">Home</a>
+      <a class="font-label-md text-label-md tracking-widest uppercase text-on-surface-variant hover:text-primary transition-colors" href="#expedition">Expedition</a>
+      <a class="font-label-md text-label-md tracking-widest uppercase text-on-surface-variant hover:text-primary transition-colors" href="#abyss">The Abyss</a>
+      <a class="font-label-md text-label-md tracking-widest uppercase text-on-surface-variant hover:text-primary transition-colors" href="#luminescence">Luminescence</a>
+    </div>
+    <button class="px-6 py-2 bg-primary-fixed text-on-primary-fixed font-label-md rounded-full hover:scale-105 transition-transform duration-300 ease-out glow-cyan">
+      Dive In
+    </button>
+  </div>
+</nav>
+
+<main>
+  <section class="relative h-screen flex flex-col items-center justify-center text-center px-margin-mobile" id="hero">
+    <div class="z-10 max-w-3xl">
+      <h1 class="font-display-lg text-display-lg mb-4 text-primary">ABYSSAL</h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mx-auto">
+        Explore the bioluminescent depths of the unmapped ocean floor, where light is a language and mystery is the only constant.
+      </p>
+      <div class="mt-12 flex gap-4 justify-center">
+        <span class="material-symbols-outlined text-primary-fixed text-4xl animate-bounce">expand_more</span>
+      </div>
+    </div>
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+      <img alt="A cinematic underwater shot of deep ocean currents" class="w-full h-full object-cover"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtmCOusH7Uqo5Ap_Y31G9VGQKymJ8A2j6AKUvqzLR6fD7eNwtuTrm0sTRaQjrTxRnKgQTTrA8nmVzvwtAxTr0oqm4PF_DYnk_s_AYCTesj3WtLMfAgGe-7G_ikZMv6oQxxVZ599zGHtPp10fkfiqjBZ-bfaR1bmNW9dDyQx3-fKZmEYKNPDDdI4yjw8cvlfeCLi2E6Fj4dnggr-kb-BhobMZH6TM8ncegTjRowfSJEOmDaBBmT0hlC9a0E5n6v5oynZZCN3ZktzpH8"/>
+    </div>
+  </section>
+
+  <section class="relative min-h-screen py-32 px-margin-mobile md:px-margin-desktop flex items-center" id="expedition">
+    <div class="grid md:grid-cols-12 gap-gutter w-full max-w-max-width mx-auto items-center">
+      <div class="md:col-span-6 glass-panel p-10 rounded-xl space-y-6 z-10">
+        <div class="flex items-center gap-2 text-primary-fixed">
+          <span class="material-symbols-outlined">explore</span>
+          <span class="font-label-md uppercase tracking-widest">Scientific Protocol</span>
+        </div>
+        <h2 class="font-headline-lg text-display-sm text-primary">Charting the Unknown</h2>
+        <p class="font-body-md text-on-surface-variant">
+          Our research vessels deploy state-of-the-art autonomous submersibles to the Hadal zone. We are documenting species that have thrived in darkness for millennia.
+        </p>
+        <ul class="space-y-4">
+          <li class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings:'FILL' 1">check_circle</span>
+            <span class="font-body-md">Pressure-resistant thermal mapping</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings:'FILL' 1">check_circle</span>
+            <span class="font-body-md">Spectral analysis of pheromone trails</span>
+          </li>
+        </ul>
+      </div>
+      <div class="md:col-span-6 relative" style="min-height:320px">
+        <div class="absolute inset-0 glass-panel rounded-xl overflow-hidden shadow-2xl">
+          <img alt="A high-tech research submersible illuminating a rock formation" class="w-full h-full object-cover"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCP6SMzsfj_p_On8P0h0YDmXIjgPjETW0ZbhsZBV_37SKUId78TTN1JWB-tBJc9WmiMb-drh_Qmfj1x5Qj9pUi536HJmxJhBZjYGdX8nLNGyAlPU9GVbiY8N-D_iuvrF-Qg498sUKROU08rT44nWK-SFIzxf-ZtgqTlcjxPzlcp3TAnPuO7bmOLlJRbw3nJSeT9kPHt8lydAbajjoGP_jB1KCVrv4xPAFOQYIolgv_GKj3cfXJekIV3_S8ZwuX9sfJSnhCdQegPyR1l"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative min-h-screen bg-surface-container-lowest/80 py-32 px-margin-mobile" id="abyss">
+    <div class="max-w-max-width mx-auto text-center mb-20 relative z-10">
+      <h2 class="font-display-sm text-display-lg text-primary mb-6">Into the Abyss</h2>
+      <p class="font-body-lg text-on-surface-variant max-w-2xl mx-auto">
+        At 10,000 meters, the silence is absolute. Here, life exists in defiance of the crushing weight of the world above.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter max-w-max-width mx-auto relative z-10">
+      <div class="glass-panel p-8 rounded-xl md:col-span-2 relative overflow-hidden group">
+        <div class="relative z-10">
+          <span class="font-label-sm text-primary-fixed mb-2 block">RESEARCH LOG 08-B</span>
+          <h3 class="font-headline-sm text-primary mb-4">The Pressure Paradox</h3>
+          <p class="font-body-md text-on-surface-variant max-w-md">Discovering how soft-bodied organisms maintain structural integrity in environments with extreme atmospheric pressure.</p>
+        </div>
+        <div class="absolute right-0 bottom-0 w-1/2 h-full opacity-30 group-hover:opacity-60 transition-opacity">
+          <img alt="Abstract macro photography of fluid dynamics" class="w-full h-full object-cover"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD2BDBw8EsUk15Imqwr2nci_VSiqcvuWyG4cAaSBDSb4scFcUeGqtzAqnzOgx4xk4wj6Cxw6cfyDTCkLWuj9zkaupaCbhQD56ceVp6QG9UBRPrMsqtUhGJX5kpHweYw24SEnlJQ90JiL0aJw98n5Eymz5CzFhPMVuQ-wYW-Xy5AUZbFMhKf3kG0AhRYIdWtcl3Y4J8cRI-o05X4eVduZtNrV5nl94w7XUJQf4kzvhQuztAa2tRf4e5fI0i_hw8LX0j1GO4NQy3A68T"/>
+        </div>
+      </div>
+      <div class="bg-primary-container p-8 rounded-xl text-on-primary-container flex flex-col justify-between">
+        <span class="material-symbols-outlined text-4xl">waves</span>
+        <div>
+          <h3 class="font-headline-sm font-bold">Density Maps</h3>
+          <p class="font-body-md">Live visualization of salinity and temperature gradients in the Trench.</p>
+        </div>
+      </div>
+      <div class="glass-panel p-8 rounded-xl flex flex-col items-center justify-center text-center">
+        <div class="w-20 h-20 rounded-full border-2 border-primary-fixed flex items-center justify-center mb-4">
+          <span class="material-symbols-outlined text-3xl text-primary-fixed">emergency</span>
+        </div>
+        <h3 class="font-label-md uppercase tracking-wider mb-2">Depth Counter</h3>
+        <span class="font-display-sm text-primary">10,935m</span>
+      </div>
+      <div class="glass-panel p-8 rounded-xl md:col-span-2">
+        <div class="flex flex-col md:flex-row gap-8 items-center">
+          <div class="w-full md:w-1/3 aspect-video rounded-lg overflow-hidden bg-surface-container">
+            <img alt="A wide angle shot of the deep ocean floor showing hydrothermal vents" class="w-full h-full object-cover"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuATXYKxG6n88SvX0Hx6T2DfgbhvIdQHN-HgRYfSZmzIBwfulTfrCrztHjA31PDT2GondZi6oZHxiQAwJ8sVb5YoE-B0UWp3pKdkMcPHpTmQFgEXYlGhzNbpaIG8n0_8jNTKaB7gc1Y5bBl1crXWvn_5q8xsnBrAjhO6QI_XPnN7MCHY3Fvwy9Zs2WjytjS-NdxFJeBOPULW4e6bIIO5g6RoZq1neR5x4dL9NrhnEq6pcXVQczLf7hxGHSHKt7uXrCX2TVtTb3enthAO"/>
+          </div>
+          <div class="w-full md:w-2/3">
+            <h3 class="font-headline-sm text-primary mb-2">Thermal Vents</h3>
+            <p class="font-body-md text-on-surface-variant">The cradle of life. Hydrothermal vents providing chemical energy to isolated ecosystems that have never seen the sun.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative min-h-screen py-32 px-margin-mobile md:px-margin-desktop" id="luminescence">
+    <div class="flex justify-between items-end mb-16 relative z-10">
+      <div>
+        <span class="font-label-sm text-secondary tracking-widest uppercase block mb-2">Visual Catalog</span>
+        <h2 class="font-display-sm text-primary">Living Light</h2>
+      </div>
+      <button class="flex items-center gap-2 font-label-md text-primary hover:text-primary-fixed transition-colors">
+        View Full Archive <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
+      <div class="aspect-[3/4] rounded-xl overflow-hidden glass-panel group">
+        <img alt="Detailed macro photo of a glowing jellyfish pulsing in deep blue water" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXzzge8ZNodcJ6UOLd20BkWoCKQpoCS-fsp-961in7HSZat2tq2OFmiX2FmPuixAfc9DS1vAq28ETICZtR5EjTF67PYIV-si4nwde21L7zzHQ-WgBZqjvXJ0Gyt7aSKzaBt3wslpEt1nlfWCHQSr_aLAwZasZyqUsCtffVTLr0cWHpmGDQOT1xPo7ZYJzCVmLQQlg5_D1jcr3Gfj4xZQRryVTMNxIHOJUDRcATT0ykWdvonZSAtkJ_pxM8zoKRaz37pw0yIo0WPzYp"/>
+      </div>
+      <div class="aspect-[3/4] rounded-xl overflow-hidden glass-panel group mt-8">
+        <img alt="A close up of a deep sea turtle with unique patterns on its shell" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6CBX0jNqhVypVr8emDqzHD6X-jzXnwm9SHBs3qv3TiMbGtesKuRO8pi0mqE3gpePmOSsgcpMLYtV96FPldY27qcw7hs6YaVO5rQCZMsppmcnq7lcWVjPAgVAhm6Q-6TMmGYhSjNT2Uej_rnlvXFaN_Auoinj9omrGwcwhZZ8DKZxDwwxWKWr7WcX_Hv1gptbwSnmit2g5cpnnjMjkKoWkTHH-msbu-vLYap8m3E93aGGUHinZf9utvzcpLGh1pTpAAPvyyCDAhcvv"/>
+      </div>
+      <div class="aspect-[3/4] rounded-xl overflow-hidden glass-panel group">
+        <img alt="A mystical shot of a school of small glowing fish" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBK32Jixx_8bn7yIiiMgkUUG45jlduMF7EnTLbA8XLotUir1kQEDaw-GeRXgGfss3k4_vN8KWkPWbc5Rde8POu9NznaJJs47gVpMbLDVQUP9CCVeV7PditbXiNBwP35hW0EGbWPCVkgO0nxB2KnDnnwghWrxiz918l3BAFS7VUYUAFnjRTIb3AXU7jTQ2qmGblEA_5mDfVtaiRgGg3oeHyJp5SKoO9hf-iJNMK80UDz32UgJBrq5DD57eYxTEn9gSimI--4eqJoBYN1"/>
+      </div>
+      <div class="aspect-[3/4] rounded-xl overflow-hidden glass-panel group mt-8">
+        <img alt="Breathtaking view of an underwater cave system" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuD02jvYibTGdc--OSqCMi-xGQhLgX9Bf99O3LHxv9RU8w_3xLWkV8oq6yswanZZQYTuGzdH34dnWngSe5bUzUFDwNO5EJvm7Ai5UISSMgv4wTw2CP3VqZADzxaOnpk3WrqZkQ2MccGM87N-fKwFh-oSj-OD2fNE73BTydhdX0YJCYMCqhEzRiXLETJfEXtR3UNNHVWbY_wNf0L1bTI-rXdXMtGU7mgAtuoZfGl4Ld8S2TgFyWEOBE17hqLcWMIowxm0QXhTbzDZSFJ2"/>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest w-full py-12 border-t border-outline-variant/20 relative z-50">
+  <div class="flex flex-col md:flex-row justify-between items-center px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto gap-gutter">
+    <div class="flex flex-col gap-2">
+      <span class="font-headline-sm text-headline-sm text-primary">ABYSSAL</span>
+      <span class="font-body-md text-body-md text-primary-fixed-dim">© 2024 Abyssal Research. All rights reserved.</span>
+    </div>
+    <div class="flex gap-8">
+      <a class="font-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Privacy</a>
+      <a class="font-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Terms</a>
+      <a class="font-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Twitter</a>
+      <a class="font-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Instagram</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =============================================================
+ * ВИПРАВЛЕНИЙ JS — три ключові фікси:
+ *
+ * 1. requestAnimationFrame (rAF) — один render loop на кадр.
+ *    Scroll і mousemove лише оновлюють змінні стану;
+ *    реальний DOM-запис відбувається тільки в rAF callback.
+ *
+ * 2. Parallax через transform: translate() — нуль layout reflow.
+ *    mousemove більше не пише marginLeft/marginTop.
+ *
+ * 3. Медуза без translateY в JS — translateY живе в CSS-анімації
+ *    на .jelly-float-inner. JS пише лише top/left/scale/rotate/opacity
+ *    на батьківському .jellyfish-3d.
+ *    "transition: all" замінено на точний перелік властивостей.
+ * ============================================================= */
+
+const jelly = document.getElementById('migrating-jelly');
+const layers = {
+  farExtra: document.getElementById('parallax-far-extra'),
+  far:      document.getElementById('parallax-far'),
+  midFar:   document.getElementById('parallax-mid-far'),
+  mid:      document.getElementById('parallax-mid'),
+  near:     document.getElementById('parallax-near'),
+};
+
+/* --- Стан (читається у listeners, застосовується у rAF) --- */
+let scrollY  = window.scrollY;
+let mouseX   = window.innerWidth  / 2;
+let mouseY   = window.innerHeight / 2;
+let rafId    = null;
+
+/* --- Конфігурація позицій медузи за секціями --- */
+const JELLY_STATES = [
+  { until: 0.10, top:'15%', left:'10%', scale:1.2,  rotate: 20,  opacity:1,    filter:'drop-shadow(0 0 30px rgba(95,251,214,0.7))' },
+  { until: 0.35, top:'40%', left:'75%', scale:0.9,  rotate:-15,  opacity:0.85, filter:'drop-shadow(0 0 25px rgba(95,251,214,0.6))' },
+  { until: 0.65, top:'70%', left:'15%', scale:1.5,  rotate:-40,  opacity:0.75, filter:'drop-shadow(0 0 55px rgba(95,251,214,0.9))' },
+  { until: 1.00, top:'85%', left:'60%', scale:0.8,  rotate: 10,  opacity:0.5,  filter:'drop-shadow(0 0 20px rgba(95,251,214,0.4))' },
+];
+
+function getJellyState(percent) {
+  return JELLY_STATES.find(s => percent < s.until) ?? JELLY_STATES.at(-1);
+}
+
+/* --- Головний render (викликається лише через rAF) --- */
+function render() {
+  rafId = null;
+
+  const scrollHeight  = document.documentElement.scrollHeight - window.innerHeight;
+  const scrollPercent = scrollHeight > 0 ? scrollY / scrollHeight : 0;
+
+  /* 1. Паралакс шарів — transform: translateX + translateY
+   *    Scroll впливає на Y, mouse — на X (і трохи Y для mid/near).
+   *    Нуль звернень до layout-властивостей. */
+  const mxFar  = (mouseX - window.innerWidth  / 2) * 0.008;
+  const myFar  = (mouseY - window.innerHeight / 2) * 0.008;
+  const mxMid  = (mouseX - window.innerWidth  / 2) * 0.02;
+  const myMid  = (mouseY - window.innerHeight / 2) * 0.02;
+  const mxNear = (mouseX - window.innerWidth  / 2) * -0.04;
+  const myNear = (mouseY - window.innerHeight / 2) * -0.04;
+
+  layers.farExtra.style.transform = `translateY(${scrollY * 0.05}px)`;
+  layers.far.style.transform      = `translateY(${scrollY * 0.12}px) translate(${mxFar}px, ${myFar}px)`;
+  layers.midFar.style.transform   = `translateY(${scrollY * 0.25}px) translateX(${mxFar * 0.5}px)`;
+  layers.mid.style.transform      = `translateY(${scrollY * 0.45}px) translate(${mxMid}px, ${myMid}px)`;
+  layers.near.style.transform     = `translateY(${scrollY * -0.65}px) translate(${mxNear}px, ${myNear}px)`;
+
+  /* 2. Медуза — лише top/left/transform(scale+rotate)/opacity/filter.
+   *    translateY відсутній — він у CSS-анімації .jelly-float-inner. */
+  const s = getJellyState(scrollPercent);
+  jelly.style.top       = s.top;
+  jelly.style.left      = s.left;
+  jelly.style.transform = `scale(${s.scale}) rotate(${s.rotate}deg)`;
+  jelly.style.opacity   = s.opacity;
+  jelly.style.filter    = s.filter;
+}
+
+function scheduleRender() {
+  if (!rafId) rafId = requestAnimationFrame(render);
+}
+
+/* --- Listeners: тільки оновлюють стан, не чіпають DOM --- */
+window.addEventListener('scroll',    () => { scrollY = window.scrollY; scheduleRender(); }, { passive: true });
+window.addEventListener('mousemove', e  => { mouseX = e.clientX; mouseY = e.clientY; scheduleRender(); }, { passive: true });
+
+/* Початковий рендер */
+scheduleRender();
+</script>
+
+</body>
+</html>
